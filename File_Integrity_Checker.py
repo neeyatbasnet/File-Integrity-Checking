@@ -1,4 +1,5 @@
 import hashlib
+import argparse
 
 def generate_hash(filepath):
     sha256=hashlib.sha256()
@@ -19,30 +20,32 @@ def save_hash(hash_value,hash_file="stored_hash.txt"):
 
 def verify_hash(filepath,hash_file="stored_hash.txt"):
     new_hash=generate_hash(filepath)
-    try:
-        with open(hash_file,'r') as f:
-            stored_hash=f.read()
+    if new_hash:
+        try:
+            with open(hash_file,'r') as f:
+                stored_hash=f.read()
 
-        if new_hash==stored_hash:
-            print("Integrity checked. File is not compromised")
-        else:
-            print("Hash mismatch . File Compromised")
-    except FileNotFoundError:
-        print("Stored hash not found")
+            if new_hash==stored_hash:
+                print("Integrity checked. File is not compromised")
+            else:
+                print("Hash mismatch . File Compromised")
+        except FileNotFoundError:
+            print("Stored hash not found")
 
 def main():
-    print("___FILE INTEGRITY___")
-    choice=input("Enter your choice\n1.Generate and store hash for a file\n2.Verify file integrity")
-    fp=input("Enter File path")
-    if choice=="1":
-        hash_value=generate_hash(fp)
+    parser=argparse.ArgumentParser(description="File Integrity Checker") #Creates a parser object
+    parser.add_argument("operation",choices=['verify','generate'],help="Operation to Perform") #Specifies and names the arguments that our program should accept from the command line
+    parser.add_argument("filepath",help="Path of the file")
+    args=parser.parse_args()
+
+    if args.operation == "generate":
+        hash_value = generate_hash(args.filepath)
         if hash_value:
             save_hash(hash_value)
-            print("Hash Generated and stored successfully in the file")
-    elif choice=="2":
-        verify_hash(fp)
-    else:
-        print("Invalid Choice")
+            print("Hash generated and stored successfully.")
+
+    elif args.operation == "verify":
+        verify_hash(args.filepath)
 
 if __name__=="__main__":
     main()
